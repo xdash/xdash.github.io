@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#79d9ee">
+  <meta name="description" content="给小朋友的四季农场网页小游戏：选种子、浇水、除草、捉虫，收获自己的小花和豆荚。">
+  <title>小小农场主 · Baby Farmer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌱%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./game.js" defer></script>
+</head>
+<body>
+  <div class="game" id="game">
+    <div class="cloud cloud-one" aria-hidden="true"></div>
+    <div class="cloud cloud-two" aria-hidden="true"></div>
+    <div class="sun-decoration" aria-hidden="true"><span>●</span></div>
+
+    <header class="topbar">
+      <div class="brand"><span aria-hidden="true">🐥</span><span data-i18n="brand">嘟嘟四季农场</span></div>
+      <h1 data-i18n="title">小小农场主</h1>
+      <nav class="top-actions" aria-label="游戏设置">
+        <button class="round-button stars-button" id="albumButton" aria-label="打开收获图鉴"><span aria-hidden="true">⭐</span><strong id="starCount">0</strong></button>
+        <button class="round-button" id="languageButton" aria-label="切换为英文">EN</button>
+        <button class="round-button icon-button" id="soundButton" aria-label="关闭声音">🔊</button>
+        <button class="round-button icon-button" id="helpButton" aria-label="查看玩法">?</button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <section class="task-card" aria-live="polite">
+        <span class="step-badge" id="stepBadge">准备</span>
+        <div class="task-copy">
+          <h2 id="taskTitle">选一包喜欢的种子吧</h2>
+          <p id="taskHint">点一点种子，我们就能开始啦</p>
+        </div>
+        <div class="mini-progress" id="miniProgress" aria-hidden="true"></div>
+      </section>
+
+      <section class="farm" id="farm" aria-label="农场游戏区">
+        <svg class="world" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a9df72"/><stop offset="1" stop-color="#76bd55"/></linearGradient>
+            <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#87ce5e"/><stop offset="1" stop-color="#55a846"/></linearGradient>
+            <linearGradient id="fieldGradient" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8fd058"/><stop offset="1" stop-color="#62ad45"/></linearGradient>
+          </defs>
+          <path d="M0 260 Q130 105 280 252 Q430 75 620 260 Q790 105 960 250 Q1090 140 1200 220 V600 H0Z" fill="url(#hillBack)"/>
+          <path d="M0 330 Q170 190 370 320 Q570 160 790 320 Q990 180 1200 310 V600 H0Z" fill="url(#hillFront)"/>
+          <g class="barn" transform="translate(72 185)">
+            <path d="M0 105 110 22 220 105V270H0Z" fill="#ef7257" stroke="#fff0ce" stroke-width="9"/>
+            <path d="M-18 110 110 10 238 110 218 128 110 42 2 128Z" fill="#c64f42"/>
+            <rect x="76" y="157" width="72" height="113" rx="6" fill="#8f4738" stroke="#fff0ce" stroke-width="7"/>
+            <path d="M80 162 144 265M144 162 80 265" stroke="#fff0ce" stroke-width="7"/>
+            <circle cx="111" cy="105" r="29" fill="#fff4d8" stroke="#c64f42" stroke-width="7"/>
+            <path d="M111 81V129M87 105H135" stroke="#70b8cf" stroke-width="6"/>
+          </g>
+          <g class="fence" stroke="#fff2cf" stroke-width="14" stroke-linecap="round">
+            <path d="M20 398H335M870 397H1180"/>
+            <path d="M45 350V440M120 350V440M195 350V440M270 350V440M910 350V440M990 350V440M1070 350V440M1150 350V440"/>
+          </g>
+          <path d="M0 407 Q300 365 600 412 T1200 402 V600H0Z" fill="url(#fieldGradient)"/>
+          <path d="M0 505 Q260 430 490 490 T960 485 T1200 470" fill="none" stroke="#a6d76b" stroke-width="15" opacity=".65"/>
+          <g fill="#fff7a8">
+            <circle cx="332" cy="421" r="6"/><circle cx="825" cy="443" r="6"/><circle cx="1010" cy="494" r="5"/><circle cx="194" cy="507" r="5"/>
+          </g>
+        </svg>
+
+        <div class="duck-wrap" aria-hidden="true">
+          <div class="duck-bubble" id="duckBubble">一起种地吧！</div>
+          <svg class="duck" viewBox="0 0 220 250">
+            <ellipse cx="111" cy="231" rx="77" ry="13" fill="#376c42" opacity=".18"/>
+            <path d="M78 184 68 226M138 186 151 226" stroke="#e89235" stroke-width="13" stroke-linecap="round"/>
+            <path d="M48 228H83M139 228H174" stroke="#e89235" stroke-width="13" stroke-linecap="round"/>
+            <ellipse cx="108" cy="169" rx="75" ry="61" fill="#ffd955"/>
+            <ellipse cx="109" cy="179" rx="48" ry="40" fill="#ffec91"/>
+            <circle cx="106" cy="91" r="62" fill="#ffe168"/>
+            <path d="M49 63Q103 12 164 62L155 78H55Z" fill="#55a9d8"/>
+            <path d="M49 62Q106 41 177 76Q112 88 49 74Z" fill="#337cae"/>
+            <circle cx="84" cy="91" r="8" fill="#3c3b37"/><circle cx="130" cy="91" r="8" fill="#3c3b37"/>
+            <circle cx="81" cy="88" r="2.5" fill="white"/><circle cx="127" cy="88" r="2.5" fill="white"/>
+            <path d="M82 113Q106 99 134 113Q110 141 82 113Z" fill="#ef923d"/>
+            <path d="M49 154Q9 151 26 197Q48 209 66 177" fill="#f5c846"/>
+            <path class="duck-wing" d="M161 150Q205 148 190 194Q165 207 148 178" fill="#f5c846"/>
+          </svg>
+        </div>
+
+        <div class="plot-area" id="plotArea">
+          <div class="plant" id="plant" aria-hidden="true"></div>
+          <button class="plot-hit" id="plotButton" aria-label="田地"></button>
+          <div class="creatures" id="creatures"></div>
+          <div class="action-layer" id="actionLayer" aria-hidden="true"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="toolbelt">
+      <section class="seed-picker" id="seedPicker" aria-label="选择种子">
+        <button class="seed-card" data-crop="bean"><span class="seed-emoji" aria-hidden="true">🫘</span><strong data-i18n="bean">豆豆</strong><small data-i18n="beanEnglish">Bean</small></button>
+        <button class="seed-card" data-crop="sunflower"><span class="seed-emoji" aria-hidden="true">🌻</span><strong data-i18n="sunflower">向日葵</strong><small data-i18n="sunflowerEnglish">Sunflower</small></button>
+        <button class="seed-card" data-crop="tulip"><span class="seed-emoji" aria-hidden="true">🌷</span><strong data-i18n="tulip">郁金香</strong><small data-i18n="tulipEnglish">Tulip</small></button>
+      </section>
+      <section class="tools" id="tools" aria-label="农场工具" hidden>
+        <button class="tool" data-tool="seed"><span class="tool-icon" aria-hidden="true">🌰</span><span data-i18n="toolSeed">播种</span></button>
+        <button class="tool" data-tool="water"><span class="tool-icon" aria-hidden="true">💧</span><span data-i18n="toolWater">浇水</span></button>
+        <button class="tool" data-tool="sun"><span class="tool-icon" aria-hidden="true">🌞</span><span data-i18n="toolSun">晒太阳</span></button>
+        <button class="tool" data-tool="weed"><span class="tool-icon" aria-hidden="true">🌿</span><span data-i18n="toolWeed">除草</span></button>
+        <button class="tool" data-tool="bug"><span class="tool-icon" aria-hidden="true">🐞</span><span data-i18n="toolBug">捉虫</span></button>
+        <button class="tool" data-tool="basket"><span class="tool-icon" aria-hidden="true">🧺</span><span data-i18n="toolBasket">收获</span></button>
+      </section>
+      <p class="toolbelt-note" id="toolbeltNote" data-i18n="footerNote">不用着急，慢慢玩，每一步都很棒</p>
+    </footer>
+  </div>
+
+  <dialog class="game-dialog harvest-dialog" id="harvestDialog">
+    <div class="harvest-rays" aria-hidden="true"></div>
+    <div class="harvest-icon" id="harvestIcon" aria-hidden="true">🌻</div>
+    <p class="eyebrow" data-i18n="harvestEyebrow">丰收啦</p>
+    <h2 id="harvestTitle">太棒了，小小农场主！</h2>
+    <p id="harvestText">你收获了一颗豆豆，还得到了一颗星星！</p>
+    <div class="dialog-actions">
+      <button class="primary-button" id="againButton" data-i18n="again">再种一颗</button>
+      <button class="secondary-button" id="harvestAlbumButton" data-i18n="viewAlbum">看看图鉴</button>
+    </div>
+  </dialog>
+
+  <dialog class="game-dialog album-dialog" id="albumDialog">
+    <button class="dialog-close" data-close="albumDialog" aria-label="关闭">×</button>
+    <p class="eyebrow" data-i18n="albumEyebrow">我的收藏</p>
+    <h2 data-i18n="albumTitle">收获图鉴</h2>
+    <div class="album-grid" id="albumGrid"></div>
+    <p class="album-total" id="albumTotal"></p>
+  </dialog>
+
+  <dialog class="game-dialog help-dialog" id="helpDialog">
+    <button class="dialog-close" data-close="helpDialog" aria-label="关闭">×</button>
+    <p class="eyebrow" data-i18n="helpEyebrow">怎么玩</p>
+    <h2 data-i18n="helpTitle">跟着小鸭一起种</h2>
+    <ol class="help-list">
+      <li><span>1</span><p data-i18n="helpOne">先选一包喜欢的种子。</p></li>
+      <li><span>2</span><p data-i18n="helpTwo">看上面的任务，点发光的工具，也可以直接点田地。</p></li>
+      <li><span>3</span><p data-i18n="helpThree">拔掉小草、捉走虫子，最后把果实收进篮子。</p></li>
+    </ol>
+    <button class="primary-button" data-close="helpDialog" data-i18n="gotIt">知道啦</button>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
