@@ -37,11 +37,11 @@
         <div class="module-grid">
           <button class="module-card hanzi-module" data-module="hanzi">
             <span class="module-number">01</span><span class="module-art" aria-hidden="true"><i>字</i><b>🌷</b></span>
-            <span class="module-copy"><strong>汉字花园</strong><small>看图认字 · 听音找字</small><em>96 个常见字</em></span><span class="module-arrow" aria-hidden="true">→</span>
+            <span class="module-copy"><strong>汉字花园</strong><small>看图认字 · 听音找字</small><em>312 个常见字 · 三级</em></span><span class="module-arrow" aria-hidden="true">→</span>
           </button>
           <button class="module-card english-module" data-module="english">
             <span class="module-number">02</span><span class="module-art" aria-hidden="true"><i>abc</i><b>🐻</b></span>
-            <span class="module-copy"><strong>英语卡片</strong><small>自由点读 · 听音找词</small><em>72 个生活单词</em></span><span class="module-arrow" aria-hidden="true">→</span>
+            <span class="module-copy"><strong>英语卡片</strong><small>自由点读 · 听音找词</small><em>312 个生活单词 · 三级</em></span><span class="module-arrow" aria-hidden="true">→</span>
           </button>
           <button class="module-card letters-module" data-module="letters">
             <span class="module-number">03</span><span class="module-art" aria-hidden="true"><i>Aa</i><b>🫧</b></span>
@@ -63,6 +63,7 @@
           <div><span class="eyebrow" id="learningEyebrow">LEARN</span><h1 id="learningTitle">汉字花园</h1></div>
           <div class="mode-switch" aria-label="学习模式"><button class="active" data-mode="learn">认一认</button><button data-mode="game">听音游戏</button><button data-mode="quiz">选择题</button></div>
         </div>
+        <div class="difficulty-bar"><span>难度</span><div class="difficulty-tabs" id="difficultyTabs" aria-label="选择难度"></div><small id="levelHint">常见内容，看图学习</small></div>
         <div class="category-tabs" id="categoryTabs" aria-label="内容分类"></div>
 
         <section id="cardMode" class="card-mode">
@@ -99,7 +100,7 @@
   <dialog class="info-dialog" id="parentDialog">
     <button class="dialog-close" data-close="parentDialog" aria-label="关闭">×</button>
     <span class="eyebrow">FOR GROWN-UPS</span><h2>陪宝宝慢慢玩</h2>
-    <div class="guide-list"><p><span>5</span>每次玩 5 分钟左右就够了，宝宝想停下时随时停。</p><p><span>☀️</span>先自由点读，再玩五题小游戏；不要求跟读，也不考速度。</p><p><span>🔒</span>没有账号、广告和埋点，星星与收藏只保存在当前浏览器。</p></div>
+    <div class="guide-list"><p><span>5</span>每次玩 5 分钟左右就够了，宝宝想停下时随时停。</p><p><span>🌱</span>萌芽看图，成长练词语，探索做挑战；三级可以自由切换。</p><p><span>☀️</span>先自由点读，再玩五题小游戏；不要求跟读，也不考速度。</p><p><span>🔒</span>没有账号、广告和埋点，星星、收藏与等级只保存在当前浏览器。</p></div>
     <details class="credits"><summary>玩法灵感来源</summary><p>感谢这些开放项目的交互启发：</p><ul><li><a href="https://github.com/dhjz/hanzi-study" target="_blank" rel="noopener">dhjz/hanzi-study</a></li><li><a href="https://github.com/Nerissa-xue/hanzi-garden_nerissa" target="_blank" rel="noopener">hanzi-garden</a></li><li><a href="https://github.com/tianyousuannai-ship-it/baby-english-fun" target="_blank" rel="noopener">baby-english-fun</a></li><li><a href="https://github.com/TevinLi/letter-practice" target="_blank" rel="noopener">letter-practice</a></li></ul><p>本页代码、画面与文案重新编写，语音由当前设备浏览器提供。</p></details>
     <button class="primary-button" data-close="parentDialog">知道啦</button>
   </dialog>

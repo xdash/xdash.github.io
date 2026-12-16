@@ -1,5 +1,5 @@
 window.BABY_DATA = (() => {
-  const hanzi = [
+  const hanziBase = [
     ["日", "rì", "☀️", "日光", "太阳出来了。", "nature"], ["月", "yuè", "🌙", "月亮", "月亮挂在天上。", "nature"],
     ["山", "shān", "⛰️", "大山", "大山高高的。", "nature"], ["水", "shuǐ", "💧", "水滴", "小花要喝水。", "nature"],
     ["木", "mù", "🌳", "树木", "小树慢慢长。", "nature"], ["雨", "yǔ", "🌧️", "下雨", "小雨沙沙下。", "nature"],
@@ -48,9 +48,9 @@ window.BABY_DATA = (() => {
     ["左", "zuǒ", "⬅️", "左边", "小车向左边。", "opposites"], ["右", "yòu", "➡️", "右边", "小车向右边。", "opposites"],
     ["高", "gāo", "🦒", "高高", "长颈鹿高高的。", "opposites"], ["低", "dī", "🐜", "低低", "蚂蚁低低爬。", "opposites"],
     ["长", "cháng", "🚂", "长长", "火车长长的。", "opposites"], ["短", "duǎn", "✏️", "短短", "铅笔短短的。", "opposites"]
-  ].map(([char, pinyin, emoji, word, sentence, category]) => ({ char, pinyin, emoji, word, sentence, category }));
+  ].map(([char, pinyin, emoji, word, sentence, category]) => ({ char, pinyin, emoji, word, sentence, category, level: "seed" }));
 
-  const english = [
+  const englishBase = [
     ["cat", "猫", "🐱", "The cat is cute.", "animals"], ["dog", "狗", "🐶", "The dog can run.", "animals"],
     ["rabbit", "兔子", "🐰", "The rabbit can hop.", "animals"], ["bird", "鸟", "🐦", "The bird can fly.", "animals"],
     ["fish", "鱼", "🐟", "The fish can swim.", "animals"], ["duck", "鸭子", "🦆", "The duck says quack.", "animals"],
@@ -87,7 +87,94 @@ window.BABY_DATA = (() => {
     ["truck", "卡车", "🚚", "The truck carries boxes.", "vehicles"], ["rocket", "火箭", "🚀", "The rocket goes up.", "vehicles"],
     ["taxi", "出租车", "🚕", "The taxi is yellow.", "vehicles"], ["ambulance", "救护车", "🚑", "The ambulance helps people.", "vehicles"],
     ["fire engine", "消防车", "🚒", "The fire engine is red.", "vehicles"], ["submarine", "潜水艇", "🌊", "The submarine goes underwater.", "vehicles"]
-  ].map(([word, zh, emoji, sentence, category]) => ({ word, zh, emoji, sentence, category }));
+  ].map(([word, zh, emoji, sentence, category]) => ({ word, zh, emoji, sentence, category, level: "seed" }));
+
+  const hanziEmoji = { nature: "🌿", animals: "🐾", body: "🧍", family: "🏠", numbers: "🔢", actions: "👋", food: "🍽️", opposites: "↔️" };
+  const hanziSentences = {
+    nature: ["我看见了{word}。", "一起观察{word}。", "{word}真有趣。"],
+    animals: ["{word}真可爱。", "我喜欢{word}。", "一起看看{word}。"],
+    body: ["我认识{word}。", "一起读一读{word}。", "{word}很重要。"],
+    family: ["一起读一读{word}。", "{word}和家人有关。", "我会说{word}。"],
+    numbers: ["一起数一数{word}。", "{word}和数量有关。", "我会读{word}。"],
+    actions: ["我会{word}。", "一起{word}。", "宝宝试试{word}。"],
+    food: ["我认识{word}。", "一起读一读{word}。", "这里有{word}。"],
+    opposites: ["一起读{word}。", "找一找{word}。", "我会说{word}。"]
+  };
+  const hanziGroups = {
+    nature: {
+      grow: [["石","shí","石头"],["沙","shā","沙子"],["田","tián","田地"],["土","tǔ","土地"],["树","shù","树木"],["草","cǎo","小草"],["叶","yè","叶子"],["河","hé","河水"],["海","hǎi","大海"],["湖","hú","湖水"],["雪","xuě","雪花"],["冰","bīng","冰块"],["雷","léi","雷声"]],
+      explore: [["电","diàn","闪电"],["虹","hóng","彩虹"],["露","lù","露水"],["霞","xiá","朝霞"],["岛","dǎo","小岛"],["峰","fēng","山峰"],["谷","gǔ","山谷"],["泉","quán","泉水"],["溪","xī","小溪"],["潮","cháo","潮水"],["浪","làng","浪花"],["森","sēn","森林"],["林","lín","树林"],["岩","yán","岩石"]]
+    },
+    animals: {
+      grow: [["猪","zhū","小猪"],["鸡","jī","小鸡"],["鸭","yā","小鸭"],["鹅","é","白鹅"],["蛇","shé","小蛇"],["蛙","wā","青蛙"],["蜂","fēng","蜜蜂"],["蝶","dié","蝴蝶"],["蚁","yǐ","蚂蚁"],["猴","hóu","猴子"],["象","xiàng","大象"],["鹿","lù","小鹿"],["狼","láng","大灰狼"]],
+      explore: [["鲸","jīng","鲸鱼"],["豚","tún","海豚"],["鲨","shā","鲨鱼"],["龟","guī","乌龟"],["蟹","xiè","螃蟹"],["虾","xiā","小虾"],["鹰","yīng","老鹰"],["雁","yàn","大雁"],["鸽","gē","鸽子"],["鹦","yīng","鹦鹉"],["鹉","wǔ","鹦鹉"],["蜗","wō","蜗牛"],["蛛","zhū","蜘蛛"],["蚕","cán","蚕宝宝"]]
+    },
+    body: {
+      grow: [["身","shēn","身体"],["心","xīn","心里"],["眼","yǎn","眼睛"],["眉","méi","眉毛"],["唇","chún","嘴唇"],["齿","chǐ","牙齿"],["脖","bó","脖子"],["肩","jiān","肩膀"],["背","bèi","后背"],["腰","yāo","腰身"],["肚","dù","肚子"],["皮","pí","皮肤"],["肤","fū","皮肤"]],
+      explore: [["骨","gǔ","骨头"],["肌","jī","肌肉"],["脑","nǎo","大脑"],["血","xuè","血液"],["汗","hàn","汗水"],["泪","lèi","眼泪"],["脉","mài","脉搏"],["肺","fèi","肺部"],["胃","wèi","胃口"],["肝","gān","肝脏"],["肠","cháng","肠道"],["瞳","tóng","瞳孔"],["睫","jié","睫毛"],["掌","zhǎng","手掌"]]
+    },
+    family: {
+      grow: [["爷","yé","爷爷"],["伯","bó","伯父"],["姥","lǎo","姥姥"],["婆","pó","外婆"],["叔","shū","叔叔"],["姨","yí","阿姨"],["舅","jiù","舅舅"],["姑","gū","姑姑"],["兄","xiōng","兄长"],["嫂","sǎo","嫂子"],["侄","zhí","侄子"],["孙","sūn","孙子"],["亲","qīn","亲人"]],
+      explore: [["祖","zǔ","祖先"],["宗","zōng","宗族"],["曾","zēng","曾孙"],["姻","yīn","婚姻"],["堂","táng","堂兄"],["表","biǎo","表姐"],["婚","hūn","结婚"],["育","yù","养育"],["养","yǎng","养育"],["陪","péi","陪伴"],["伴","bàn","伙伴"],["团","tuán","团圆"],["聚","jù","团聚"],["孝","xiào","孝顺"]]
+    },
+    numbers: {
+      grow: [["零","líng","零个"],["两","liǎng","两个"],["双","shuāng","一双"],["对","duì","一对"],["单","dān","单个"],["数","shù","数字"],["第","dì","第一"],["排","pái","一排"],["组","zǔ","一组"],["半","bàn","一半"],["每","měi","每个"],["共","gòng","一共"],["计","jì","计算"]],
+      explore: [["万","wàn","一万"],["亿","yì","一亿"],["序","xù","顺序"],["量","liàng","数量"],["倍","bèi","倍数"],["加","jiā","加法"],["减","jiǎn","减法"],["乘","chéng","乘法"],["除","chú","除法"],["等","děng","等于"],["于","yú","等于"],["奇","jī","奇数"],["偶","ǒu","偶数"],["剩","shèng","剩下"]]
+    },
+    actions: {
+      grow: [["跳","tiào","跳高"],["爬","pá","爬行"],["站","zhàn","站立"],["拿","ná","拿来"],["放","fàng","放下"],["推","tuī","推车"],["拉","lā","拉手"],["拍","pāi","拍手"],["抱","bào","拥抱"],["指","zhǐ","指一指"],["点","diǎn","点一点"],["挥","huī","挥手"],["找","zhǎo","找一找"]],
+      explore: [["读","dú","读书"],["写","xiě","写字"],["画","huà","画画"],["唱","chàng","唱歌"],["舞","wǔ","跳舞"],["想","xiǎng","想一想"],["认","rèn","认识"],["记","jì","记住"],["学","xué","学习"],["问","wèn","问题"],["答","dá","回答"],["玩","wán","玩耍"],["哭","kū","哭鼻子"],["帮","bāng","帮忙"]]
+    },
+    food: {
+      grow: [["粥","zhōu","米粥"],["包","bāo","包子"],["饺","jiǎo","饺子"],["馒","mán","馒头"],["糕","gāo","蛋糕"],["粽","zòng","粽子"],["薯","shǔ","红薯"],["瓜","guā","西瓜"],["豆","dòu","豆子"],["芝","zhī","芝麻"],["麻","má","芝麻"],["酱","jiàng","果酱"],["盐","yán","食盐"]],
+      explore: [["油","yóu","食油"],["醋","cù","香醋"],["胡","hú","胡萝卜"],["萝","luó","萝卜"],["卜","bo","萝卜"],["蘑","mó","蘑菇"],["菇","gū","蘑菇"],["菠","bō","菠菜"],["芹","qín","芹菜"],["椒","jiāo","青椒"],["姜","jiāng","生姜"],["蒜","suàn","大蒜"],["燕","yàn","燕麦"],["麦","mài","燕麦"]]
+    },
+    opposites: {
+      grow: [["前","qián","前面"],["后","hòu","后面"],["里","lǐ","里面"],["外","wài","外面"],["东","dōng","东边"],["西","xī","西边"],["南","nán","南边"],["北","běi","北边"],["中","zhōng","中间"],["间","jiān","中间"],["远","yuǎn","远处"],["近","jìn","近处"],["快","kuài","快快"]],
+      explore: [["慢","màn","慢慢"],["轻","qīng","轻轻"],["重","zhòng","重重"],["深","shēn","深深"],["浅","qiǎn","浅浅"],["冷","lěng","寒冷"],["热","rè","炎热"],["干","gān","干燥"],["湿","shī","湿润"],["软","ruǎn","柔软"],["硬","yìng","坚硬"],["亮","liàng","明亮"],["暗","àn","黑暗"],["静","jìng","安静"]]
+    }
+  };
+  const hanzi = [
+    ...hanziBase,
+    ...Object.entries(hanziGroups).flatMap(([category, levels]) => Object.entries(levels).flatMap(([level, entries]) => entries.map(([char, pinyin, word], index) => ({
+      char, pinyin, word, category, level, emoji: hanziEmoji[category], sentence: hanziSentences[category][index % 3].replace("{word}", word)
+    }))))
+  ];
+
+  const englishEmoji = { animals: "🐾", fruits: "🍎", colors: "🎨", body: "🧍", toys: "🧸", vehicles: "🚗" };
+  const englishSentences = ["I can say {word}.", "Let's learn {word}.", "I like {word}."];
+  const englishGroups = {
+    animals: {
+      grow: [["pig","猪"],["sheep","绵羊"],["cow","奶牛"],["horse","马"],["chicken","鸡"],["goose","鹅"],["snake","蛇"],["frog","青蛙"],["bee","蜜蜂"],["butterfly","蝴蝶"],["ant","蚂蚁"],["mouse","老鼠"],["deer","鹿"],["wolf","狼"],["fox","狐狸"],["panda","熊猫"],["giraffe","长颈鹿"],["turtle","乌龟"],["spider","蜘蛛"],["owl","猫头鹰"]],
+      explore: [["whale","鲸鱼"],["dolphin","海豚"],["shark","鲨鱼"],["octopus","章鱼"],["crab","螃蟹"],["shrimp","虾"],["eagle","鹰"],["camel","骆驼"],["kangaroo","袋鼠"],["koala","考拉"],["squirrel","松鼠"],["hedgehog","刺猬"],["leopard","豹"],["cheetah","猎豹"],["rhino","犀牛"],["hippo","河马"],["crocodile","鳄鱼"],["flamingo","火烈鸟"],["peacock","孔雀"],["hamster","仓鼠"]]
+    },
+    fruits: {
+      grow: [["carrot","胡萝卜"],["potato","土豆"],["tomato","西红柿"],["cucumber","黄瓜"],["pumpkin","南瓜"],["corn","玉米"],["peas","豌豆"],["beans","豆子"],["cabbage","卷心菜"],["lettuce","生菜"],["spinach","菠菜"],["onion","洋葱"],["garlic","大蒜"],["ginger","姜"],["mushroom","蘑菇"],["broccoli","西兰花"],["cauliflower","花椰菜"],["eggplant","茄子"],["zucchini","西葫芦"],["radish","萝卜"]],
+      explore: [["rice","米饭"],["noodles","面条"],["bread","面包"],["egg","鸡蛋"],["milk","牛奶"],["cheese","奶酪"],["yogurt","酸奶"],["butter","黄油"],["soup","汤"],["salad","沙拉"],["sandwich","三明治"],["hamburger","汉堡包"],["pizza","披萨"],["pancake","薄煎饼"],["waffle","华夫饼"],["cookie","饼干"],["cake","蛋糕"],["ice cream","冰淇淋"],["juice","果汁"],["cereal","麦片"]]
+    },
+    colors: {
+      grow: [["silver","银色"],["beige","米色"],["turquoise","青绿色"],["navy","藏青色"],["violet","紫罗兰色"],["indigo","靛蓝色"],["magenta","洋红色"],["lime","青柠色"],["mint","薄荷色"],["lavender","淡紫色"],["coral","珊瑚色"],["amber","琥珀色"],["bronze","古铜色"],["charcoal","炭灰色"],["ivory","象牙白"],["cream","奶油色"],["maroon","栗色"],["teal","蓝绿色"],["rose","玫瑰色"],["sage","鼠尾草绿"]],
+      explore: [["circle","圆形"],["square","正方形"],["triangle","三角形"],["rectangle","长方形"],["oval","椭圆形"],["star","星形"],["heart shape","心形"],["diamond","菱形"],["crescent","月牙形"],["spiral","螺旋形"],["cube","立方体"],["sphere","球体"],["cone","圆锥体"],["cylinder","圆柱体"],["pyramid","金字塔形"],["ring","环形"],["line","线条"],["dot","圆点"],["zigzag","锯齿形"],["arrow","箭头"]]
+    },
+    body: {
+      grow: [["finger","手指"],["toe","脚趾"],["wrist","手腕"],["ankle","脚踝"],["elbow","手肘"],["knee","膝盖"],["shoulder","肩膀"],["neck","脖子"],["chest","胸口"],["back","后背"],["waist","腰"],["chin","下巴"],["cheek","脸颊"],["forehead","额头"],["lip","嘴唇"],["tongue","舌头"],["tooth","牙齿"],["nail","指甲"],["skin","皮肤"],["bone","骨头"]],
+      explore: [["heart","心脏"],["brain","大脑"],["blood","血液"],["lung","肺"],["stomach","胃"],["muscle","肌肉"],["joint","关节"],["pupil","瞳孔"],["eyebrow","眉毛"],["eyelash","睫毛"],["thumb","拇指"],["palm","手掌"],["fist","拳头"],["heel","脚跟"],["hip","髋部"],["rib","肋骨"],["spine","脊柱"],["throat","喉咙"],["breath","呼吸"],["smile","微笑"]]
+    },
+    toys: {
+      grow: [["top","陀螺"],["yo-yo","悠悠球"],["marble","弹珠"],["puppet","木偶"],["dollhouse","娃娃屋"],["slide","滑梯"],["swing","秋千"],["seesaw","跷跷板"],["tricycle","三轮车"],["rattle","拨浪鼓"],["toy box","玩具箱"],["playdough","彩泥"],["stickers","贴纸"],["coloring book","涂色书"],["storybook","故事书"],["flashlight","手电筒"],["bubble wand","泡泡棒"],["toy phone","玩具电话"],["music box","音乐盒"],["building set","拼搭套装"]],
+      explore: [["board game","桌游"],["cards","纸牌"],["dice","骰子"],["jigsaw","拼图游戏"],["maze","迷宫"],["puppet show","木偶剧"],["treasure hunt","寻宝游戏"],["hide and seek","捉迷藏"],["hopscotch","跳房子"],["jump rope","跳绳"],["hula hoop","呼啦圈"],["frisbee","飞盘"],["sandbox","沙坑"],["water table","玩水桌"],["science kit","科学套装"],["magic set","魔术套装"],["remote control car","遥控车"],["model train","火车模型"],["toy doctor","玩具医生套装"],["costume","装扮服"]]
+    },
+    vehicles: {
+      grow: [["van","厢式货车"],["minivan","小型面包车"],["jeep","吉普车"],["motorcycle","摩托车"],["tram","有轨电车"],["subway","地铁"],["ferry","渡轮"],["yacht","游艇"],["canoe","独木舟"],["kayak","皮划艇"],["helicopter","直升机"],["glider","滑翔机"],["spaceship","宇宙飞船"],["tractor","拖拉机"],["bulldozer","推土机"],["excavator","挖掘机"],["crane","起重机"],["dump truck","自卸卡车"],["garbage truck","垃圾车"],["police car","警车"]],
+      explore: [["delivery van","送货车"],["tow truck","拖车"],["cement mixer","混凝土搅拌车"],["forklift","叉车"],["snowplow","扫雪车"],["combine harvester","联合收割机"],["hot air balloon","热气球"],["blimp","飞艇"],["sailboat","帆船"],["speedboat","快艇"],["cruise ship","游轮"],["cargo ship","货轮"],["tugboat","拖船"],["lifeboat","救生艇"],["hovercraft","气垫船"],["monorail","单轨列车"],["freight train","货运火车"],["steam train","蒸汽火车"],["electric car","电动汽车"],["race car","赛车"]]
+    }
+  };
+  const english = [
+    ...englishBase,
+    ...Object.entries(englishGroups).flatMap(([category, levels]) => Object.entries(levels).flatMap(([level, entries]) => entries.map(([word, zh], index) => ({
+      word, zh, category, level, emoji: englishEmoji[category], sentence: englishSentences[index % 3].replace("{word}", word)
+    }))))
+  ];
 
   const examples = [
     ["apple", "🍎"], ["banana", "🍌"], ["cat", "🐱"], ["dog", "🐶"], ["egg", "🥚"], ["fish", "🐟"],
