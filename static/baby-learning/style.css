@@ -70,6 +70,12 @@ h1, h2, p { margin-top: 0; }
 .mode-switch { display: flex; gap: 5px; margin-left: auto; padding: 5px; border-radius: 18px; background: #dfeadd; }
 .mode-switch button { min-height: 44px; padding: 8px 18px; border: 0; border-radius: 13px; background: transparent; font-weight: 800; }
 .mode-switch button.active { background: white; box-shadow: 0 3px 10px rgba(58,86,62,.12); color: #3d805b; }
+.difficulty-bar { display: flex; align-items: center; gap: 13px; margin-bottom: 12px; padding: 9px 13px; border: 2px solid rgba(255,255,255,.8); border-radius: 20px; background: rgba(255,253,247,.55); }
+.difficulty-bar > span { color: var(--muted); font-size: 12px; font-weight: 900; }
+.difficulty-tabs { display: flex; gap: 7px; }
+.difficulty-tabs button { min-height: 44px; padding: 7px 16px; border: 2px solid transparent; border-radius: 14px; background: transparent; font-size: 14px; font-weight: 900; }
+.difficulty-tabs button.active { border-color: white; color: #386b4b; background: #dcefcf; box-shadow: 0 3px 0 #b7d3a9; }
+.difficulty-bar small { margin-left: auto; color: var(--muted); font-size: 12px; }
 .category-tabs { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 20px; }
 .category-tabs button { min-height: 46px; padding: 8px 18px; border: 2px solid white; border-radius: 16px; background: rgba(255,255,255,.6); font-weight: 800; }
 .category-tabs button.active { color: white; background: #5a9c70; box-shadow: 0 4px 0 #3e7653; }
@@ -80,6 +86,7 @@ h1, h2, p { margin-top: 0; }
 .card-emoji { display: grid; place-items: center; width: 135px; height: 135px; margin-bottom: 6px; border-radius: 38px; background: white; box-shadow: 0 8px 25px rgba(75,84,54,.09); font-size: 85px; }
 .card-main { margin-top: 8px; font-size: clamp(72px, 10vw, 112px); font-weight: 900; line-height: 1.05; }
 .learning-card.english .card-main { font-size: clamp(55px, 8vw, 88px); letter-spacing: -.04em; }
+.learning-card.english.long-word .card-main { max-width: 100%; font-size: clamp(30px, 6vw, 58px); overflow-wrap: anywhere; text-align: center; }
 .card-sub { min-height: 29px; margin-top: 5px; color: #8a805e; font-size: 23px; font-weight: 700; }
 .card-word { margin-top: 6px; color: #4c745c; font-size: 24px; font-weight: 900; }
 .card-sentence { margin-top: 13px; color: #718073; font-size: 17px; }
@@ -206,6 +213,11 @@ h1, h2, p { margin-top: 0; }
   .view-heading h1 { font-size: 28px; }
   .mode-switch { flex-basis: 100%; margin: 4px 0 0; }
   .mode-switch button { flex: 1; }
+  .difficulty-bar { flex-wrap: wrap; justify-content: center; gap: 6px; padding: 7px; }
+  .difficulty-bar > span { display: none; }
+  .difficulty-tabs { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; gap: 5px; }
+  .difficulty-tabs button { padding: 6px 4px; font-size: 12px; }
+  .difficulty-bar small { flex-basis: 100%; margin: 2px 0 0; text-align: center; font-size: 10px; }
   .category-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .category-tabs button { min-height: 44px; padding: 6px 2px; font-size: 12px; }
   .learning-card { min-height: 435px; padding: 23px 15px; border-radius: 28px; }
@@ -234,6 +246,7 @@ h1, h2, p { margin-top: 0; }
   .answer-emoji { font-size: 47px; }
   .answer-main { font-size: 44px; }
   .answer-card.english .answer-main { overflow-wrap: anywhere; font-size: 22px; }
+  .answer-card.english.long-word .answer-main { font-size: 18px; letter-spacing: -.03em; overflow-wrap: normal; }
   .letter-card { min-height: 270px; gap: 25px; padding: 20px; border-radius: 28px; }
   .letter-pair { font-size: 100px; }
   .letter-example > span { font-size: 60px; }

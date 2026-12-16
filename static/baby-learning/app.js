@@ -6,7 +6,7 @@
   const $ = (id) => document.getElementById(id);
   const els = {
     home: $("homeView"), learning: $("learningView"), letters: $("lettersView"), stars: $("starCount"), sound: $("soundButton"),
-    flowers: $("flowerCount"), stickers: $("stickerCount"), flowerSlots: $("flowerSlots"), learningTitle: $("learningTitle"), learningEyebrow: $("learningEyebrow"),
+    flowers: $("flowerCount"), stickers: $("stickerCount"), flowerSlots: $("flowerSlots"), difficultyTabs: $("difficultyTabs"), levelHint: $("levelHint"), learningTitle: $("learningTitle"), learningEyebrow: $("learningEyebrow"),
     categories: $("categoryTabs"), cardMode: $("cardMode"), gameMode: $("gameMode"), gameEyebrow: $("gameEyebrow"), gameTitle: $("gameTitle"), quizPrompt: $("quizPrompt"),
     quizEmoji: $("quizEmoji"), quizQuestion: $("quizQuestion"), hearLabel: $("hearLabel"), streakBadge: $("streakBadge"), card: $("learningCard"), cardEmoji: $("cardEmoji"), cardMain: $("cardMain"),
     cardSub: $("cardSub"), cardWord: $("cardWord"), cardSentence: $("cardSentence"), cardPosition: $("cardPosition"), gameProgress: $("gameProgress"), choices: $("gameChoices"),
@@ -16,22 +16,30 @@
 
   const CATEGORIES = {
     hanzi: [["nature", "🌞 自然"], ["animals", "🐰 动物"], ["body", "✋ 身体"], ["family", "🏠 家庭"], ["numbers", "🔢 数字"], ["actions", "🏃 动作"], ["food", "🍚 食物"], ["opposites", "↔️ 对比"]],
-    english: [["animals", "🐾 动物"], ["fruits", "🍎 水果"], ["colors", "🎨 颜色"], ["body", "✋ 身体"], ["toys", "🧸 玩具"], ["vehicles", "🚗 交通"]]
+    english: [["animals", "🐾 动物"], ["fruits", "🍎 食物"], ["colors", "🎨 颜色形状"], ["body", "✋ 身体"], ["toys", "🧸 玩具"], ["vehicles", "🚗 交通"]]
   };
 
-  const state = { view: "home", kind: "hanzi", category: "nature", cardIndex: 0, mode: "learn", letterIndex: 0, game: null, ...loadSaved() };
+  const LEVELS = [
+    ["seed", "🌱 萌芽", "常见内容，看图学习"],
+    ["grow", "🌿 成长", "生活进阶，练习词语"],
+    ["explore", "🌳 探索", "丰富表达，接受小挑战"]
+  ];
+
+  const state = { view: "home", kind: "hanzi", category: "nature", cardIndex: 0, mode: "learn", letterIndex: 0, game: null, levels: { hanzi: "seed", english: "seed" }, ...loadSaved() };
   let audioContext = null;
   let toastTimer = null;
 
   function loadSaved() {
-    const fallback = { stars: 0, flowers: 0, stickers: 0, seen: { hanzi: [], english: [], letters: [] }, muted: false };
+    const fallback = { stars: 0, flowers: 0, stickers: 0, seen: { hanzi: [], english: [], letters: [] }, muted: false, levels: { hanzi: "seed", english: "seed" } };
     try {
       const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       if (!value || typeof value !== "object") return fallback;
       const seen = {};
-      for (const kind of ["hanzi", "english", "letters"]) seen[kind] = Array.isArray(value.seen?.[kind]) ? value.seen[kind].filter((item) => typeof item === "string").slice(0, 100) : [];
+      for (const kind of ["hanzi", "english", "letters"]) seen[kind] = Array.isArray(value.seen?.[kind]) ? value.seen[kind].filter((item) => typeof item === "string").slice(0, 400) : [];
+      const levels = {};
+      for (const kind of ["hanzi", "english"]) levels[kind] = LEVELS.some(([id]) => id === value.levels?.[kind]) ? value.levels[kind] : "seed";
       return {
-        stars: validCount(value.stars), flowers: validCount(value.flowers), stickers: validCount(value.stickers), seen, muted: value.muted === true
+        stars: validCount(value.stars), flowers: validCount(value.flowers), stickers: validCount(value.stickers), seen, muted: value.muted === true, levels
       };
     } catch (_) {
       return fallback;
@@ -44,7 +52,7 @@
 
   function saveProgress() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ stars: state.stars, flowers: state.flowers, stickers: state.stickers, seen: state.seen, muted: state.muted }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ stars: state.stars, flowers: state.flowers, stickers: state.stickers, seen: state.seen, muted: state.muted, levels: state.levels }));
     } catch (_) {}
   }
 
@@ -87,8 +95,35 @@
     showView("learning");
   }
 
+  function currentLevel() {
+    return state.levels[state.kind];
+  }
+
+  function renderDifficulty() {
+    els.difficultyTabs.replaceChildren();
+    LEVELS.forEach(([id, label]) => {
+      const button = document.createElement("button");
+      button.dataset.level = id;
+      button.textContent = label;
+      button.classList.toggle("active", id === currentLevel());
+      button.setAttribute("aria-pressed", id === currentLevel() ? "true" : "false");
+      button.addEventListener("click", () => setLevel(id));
+      els.difficultyTabs.append(button);
+    });
+    els.levelHint.textContent = LEVELS.find(([id]) => id === currentLevel())[2];
+  }
+
+  function setLevel(level) {
+    if (!LEVELS.some(([id]) => id === level) || level === currentLevel()) return;
+    state.levels[state.kind] = level;
+    state.cardIndex = 0;
+    saveProgress();
+    if (state.mode === "learn") renderLearning();
+    else startGame(state.kind, state.mode);
+  }
+
   function currentItems() {
-    return DATA[state.kind].filter((item) => item.category === state.category);
+    return DATA[state.kind].filter((item) => item.category === state.category && item.level === currentLevel());
   }
 
   function renderLearning() {
@@ -101,6 +136,7 @@
       button.classList.toggle("active", button.dataset.mode === state.mode);
       button.textContent = labels[button.dataset.mode];
     });
+    renderDifficulty();
     els.categories.replaceChildren();
     CATEGORIES[state.kind].forEach(([id, label]) => {
       const button = document.createElement("button");
@@ -127,13 +163,15 @@
     const item = items[state.cardIndex];
     const isHanzi = state.kind === "hanzi";
     els.card.classList.toggle("english", !isHanzi);
+    els.card.classList.toggle("long-word", !isHanzi && item.word.length >= 8);
     els.cardEmoji.textContent = item.emoji;
     els.cardMain.textContent = isHanzi ? item.char : item.word;
     els.cardSub.textContent = isHanzi ? item.pinyin : item.zh;
     els.cardWord.textContent = isHanzi ? item.word : "Tap · Listen · Say";
     els.cardSentence.textContent = item.sentence;
     markSeen(isHanzi ? item.char : item.word);
-    els.cardPosition.textContent = `${state.cardIndex + 1} / ${items.length} · 已经看过 ${state.seen[state.kind].length} 张卡片`;
+    const levelName = LEVELS.find(([id]) => id === currentLevel())[1];
+    els.cardPosition.textContent = `${levelName} · ${state.cardIndex + 1} / ${items.length} · 已经看过 ${state.seen[state.kind].length} 张卡片`;
     els.card.setAttribute("aria-label", isHanzi ? `听汉字 ${item.char}，${item.word}` : `听单词 ${item.word}`);
   }
 
@@ -170,13 +208,11 @@
 
   function nextQuestion() {
     if (!state.game) return;
-    const all = DATA[state.kind];
     const local = currentItems();
     const key = state.kind === "hanzi" ? "char" : "word";
     const targetPool = local.filter((item) => item[key] !== state.game.lastTarget);
     const target = targetPool[Math.floor(Math.random() * targetPool.length)];
-    const distractorPool = state.mode === "quiz" ? local : all;
-    const distractors = shuffle(distractorPool.filter((item) => item[key] !== target[key])).slice(0, 2);
+    const distractors = shuffle(local.filter((item) => item[key] !== target[key])).slice(0, 2);
     state.game.target = target;
     state.game.lastTarget = target[key];
     state.game.choices = shuffle([target, ...distractors]);
@@ -195,7 +231,11 @@
     els.gameTitle.textContent = isQuiz ? "看一看，选答案" : "听一听，找一找";
     els.quizPrompt.hidden = !isQuiz;
     els.quizEmoji.textContent = game.target.emoji;
-    els.quizQuestion.textContent = state.kind === "hanzi" ? "图片里是哪个字？" : `「${game.target.zh}」用英语怎么说？`;
+    if (state.kind === "hanzi") {
+      els.quizQuestion.textContent = currentLevel() === "seed" ? "图片里是哪个字？" : `「${game.target.word.replace(game.target.char, "？")}」缺少哪个字？`;
+    } else {
+      els.quizQuestion.textContent = `「${game.target.zh}」用英语怎么说？`;
+    }
     els.hearLabel.textContent = isQuiz ? "听题目" : "再听一遍";
     document.querySelector(".game-note").textContent = isQuiz ? "答错也没关系，再看一看图片" : "答错也没关系，可以再听一次";
     updateStreak();
@@ -207,7 +247,7 @@
     els.choices.replaceChildren();
     game.choices.forEach((item, index) => {
       const button = document.createElement("button");
-      button.className = `answer-card ${state.kind}`;
+      button.className = `answer-card ${state.kind}${state.kind === "english" && item[key].length >= 8 ? " long-word" : ""}`;
       button.dataset.index = String(index);
       button.dataset.value = item[key];
       button.setAttribute("aria-label", `${state.kind === "hanzi" ? "汉字" : "单词"} ${item[key]}`);
@@ -296,7 +336,8 @@
   function speakTarget() {
     if (!state.game?.target) return;
     const target = state.game.target;
-    speak(state.kind === "hanzi" ? target.char : target.word, state.kind === "hanzi" ? "zh-CN" : "en-US");
+    if (state.kind === "hanzi") speak(state.mode === "quiz" && currentLevel() !== "seed" ? target.word : target.char, "zh-CN");
+    else speak(target.word, "en-US");
   }
 
   function finishRound() {
