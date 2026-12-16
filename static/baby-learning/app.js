@@ -7,15 +7,16 @@
   const els = {
     home: $("homeView"), learning: $("learningView"), letters: $("lettersView"), stars: $("starCount"), sound: $("soundButton"),
     flowers: $("flowerCount"), stickers: $("stickerCount"), flowerSlots: $("flowerSlots"), learningTitle: $("learningTitle"), learningEyebrow: $("learningEyebrow"),
-    categories: $("categoryTabs"), cardMode: $("cardMode"), gameMode: $("gameMode"), card: $("learningCard"), cardEmoji: $("cardEmoji"), cardMain: $("cardMain"),
+    categories: $("categoryTabs"), cardMode: $("cardMode"), gameMode: $("gameMode"), gameEyebrow: $("gameEyebrow"), gameTitle: $("gameTitle"), quizPrompt: $("quizPrompt"),
+    quizEmoji: $("quizEmoji"), quizQuestion: $("quizQuestion"), hearLabel: $("hearLabel"), streakBadge: $("streakBadge"), card: $("learningCard"), cardEmoji: $("cardEmoji"), cardMain: $("cardMain"),
     cardSub: $("cardSub"), cardWord: $("cardWord"), cardSentence: $("cardSentence"), cardPosition: $("cardPosition"), gameProgress: $("gameProgress"), choices: $("gameChoices"),
     hear: $("hearTarget"), letterCard: $("letterCard"), letterPair: $("letterPair"), letterEmoji: $("letterEmoji"), letterWord: $("letterWord"), letterPosition: $("letterPosition"),
     letterGrid: $("letterGrid"), parent: $("parentDialog"), round: $("roundDialog"), roundSummary: $("roundSummary"), rewardIcon: $("rewardIcon"), toast: $("toast")
   };
 
   const CATEGORIES = {
-    hanzi: [["nature", "🌞 自然"], ["animals", "🐰 动物"], ["body", "✋ 身体"], ["family", "🏠 家庭"]],
-    english: [["animals", "🐾 动物"], ["fruits", "🍎 水果"], ["colors", "🎨 颜色"]]
+    hanzi: [["nature", "🌞 自然"], ["animals", "🐰 动物"], ["body", "✋ 身体"], ["family", "🏠 家庭"], ["numbers", "🔢 数字"], ["actions", "🏃 动作"], ["food", "🍚 食物"], ["opposites", "↔️ 对比"]],
+    english: [["animals", "🐾 动物"], ["fruits", "🍎 水果"], ["colors", "🎨 颜色"], ["body", "✋ 身体"], ["toys", "🧸 玩具"], ["vehicles", "🚗 交通"]]
   };
 
   const state = { view: "home", kind: "hanzi", category: "nature", cardIndex: 0, mode: "learn", letterIndex: 0, game: null, ...loadSaved() };
@@ -95,9 +96,10 @@
     document.title = `${isHanzi ? "汉字花园" : "英语卡片"} · 宝宝学习乐园`;
     els.learningTitle.textContent = isHanzi ? "汉字花园" : "英语卡片";
     els.learningEyebrow.textContent = isHanzi ? "LOOK & LISTEN" : "PICK A CARD";
+    const labels = { learn: isHanzi ? "认一认" : "点读卡", game: isHanzi ? "听音找字" : "听音找词", quiz: "看图选择" };
     document.querySelectorAll("[data-mode]").forEach((button) => {
       button.classList.toggle("active", button.dataset.mode === state.mode);
-      button.textContent = button.dataset.mode === "learn" ? (isHanzi ? "认一认" : "点读卡") : (isHanzi ? "听音找字" : "听音找词");
+      button.textContent = labels[button.dataset.mode];
     });
     els.categories.replaceChildren();
     CATEGORIES[state.kind].forEach(([id, label]) => {
@@ -109,14 +111,15 @@
       button.addEventListener("click", () => {
         state.category = id;
         state.cardIndex = 0;
-        if (state.mode === "game") nextQuestion();
-        renderLearning();
+        if (state.mode === "learn") renderLearning();
+        else startGame(state.kind, state.mode);
       });
       els.categories.append(button);
     });
     els.cardMode.hidden = state.mode !== "learn";
-    els.gameMode.hidden = state.mode !== "game";
+    els.gameMode.hidden = state.mode === "learn";
     if (state.mode === "learn") renderCard();
+    else if (state.game?.target) renderGame();
   }
 
   function renderCard() {
@@ -132,8 +135,6 @@
     markSeen(isHanzi ? item.char : item.word);
     els.cardPosition.textContent = `${state.cardIndex + 1} / ${items.length} · 已经看过 ${state.seen[state.kind].length} 张卡片`;
     els.card.setAttribute("aria-label", isHanzi ? `听汉字 ${item.char}，${item.word}` : `听单词 ${item.word}`);
-    els.card.setAttribute("aria-label", isHanzi ? `听汉字 ${item.char}，${item.word}` : `听单词 ${item.word}`);
-    markSeen(isHanzi ? item.char : item.word);
   }
 
   function markSeen(value) {
@@ -156,10 +157,12 @@
     tone(480, .08, 600);
   }
 
-  function startGame(kind) {
+  function startGame(kind, type = "game") {
     state.kind = kind;
-    state.mode = "game";
-    state.game = { round: 0, locked: false, target: null, choices: [] };
+    state.mode = type;
+    clearTimeout(toastTimer);
+    els.toast.classList.remove("show");
+    state.game = { round: 0, streak: 0, locked: false, target: null, choices: [], lastTarget: null };
     if (els.round.open) els.round.close();
     renderLearning();
     nextQuestion();
@@ -169,10 +172,13 @@
     if (!state.game) return;
     const all = DATA[state.kind];
     const local = currentItems();
-    const target = local[Math.floor(Math.random() * local.length)];
     const key = state.kind === "hanzi" ? "char" : "word";
-    const distractors = shuffle(all.filter((item) => item[key] !== target[key])).slice(0, 2);
+    const targetPool = local.filter((item) => item[key] !== state.game.lastTarget);
+    const target = targetPool[Math.floor(Math.random() * targetPool.length)];
+    const distractorPool = state.mode === "quiz" ? local : all;
+    const distractors = shuffle(distractorPool.filter((item) => item[key] !== target[key])).slice(0, 2);
     state.game.target = target;
+    state.game.lastTarget = target[key];
     state.game.choices = shuffle([target, ...distractors]);
     state.game.locked = false;
     renderGame();
@@ -183,10 +189,21 @@
     const game = state.game;
     if (!game?.target) return;
     const key = state.kind === "hanzi" ? "char" : "word";
+    const isQuiz = state.mode === "quiz";
+    els.gameMode.classList.toggle("quiz", isQuiz);
+    els.gameEyebrow.textContent = isQuiz ? "LOOK & CHOOSE" : "LISTEN & FIND";
+    els.gameTitle.textContent = isQuiz ? "看一看，选答案" : "听一听，找一找";
+    els.quizPrompt.hidden = !isQuiz;
+    els.quizEmoji.textContent = game.target.emoji;
+    els.quizQuestion.textContent = state.kind === "hanzi" ? "图片里是哪个字？" : `「${game.target.zh}」用英语怎么说？`;
+    els.hearLabel.textContent = isQuiz ? "听题目" : "再听一遍";
+    document.querySelector(".game-note").textContent = isQuiz ? "答错也没关系，再看一看图片" : "答错也没关系，可以再听一次";
+    updateStreak();
     els.gameProgress.innerHTML = Array.from({ length: 5 }, (_, index) => `<i class="${index < game.round ? "done" : index === game.round ? "current" : ""}"></i>`).join("");
     els.gameProgress.setAttribute("aria-label", `第 ${game.round + 1} 题，共 5 题`);
     els.choices.dataset.target = game.target[key];
     els.choices.dataset.round = String(game.round);
+    els.choices.dataset.mode = state.mode;
     els.choices.replaceChildren();
     game.choices.forEach((item, index) => {
       const button = document.createElement("button");
@@ -206,29 +223,66 @@
     });
   }
 
+  function updateStreak() {
+    const streak = state.game?.streak || 0;
+    els.streakBadge.hidden = streak < 2;
+    els.streakBadge.textContent = `🌟 连续答对 ${streak} 题`;
+    if (streak >= 2) {
+      els.streakBadge.classList.remove("pop");
+      void els.streakBadge.offsetWidth;
+      els.streakBadge.classList.add("pop");
+    }
+  }
+
+  function flyStar(button) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const from = button.getBoundingClientRect();
+    const to = els.stars.getBoundingClientRect();
+    const star = document.createElement("span");
+    star.className = "reward-star";
+    star.textContent = "⭐";
+    star.style.left = `${from.left + from.width / 2}px`;
+    star.style.top = `${from.top + from.height / 2}px`;
+    document.body.append(star);
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const animation = star.animate([
+      { transform: "translate(-50%, -50%) scale(.6)", opacity: 0 },
+      { transform: "translate(-50%, -80%) scale(1.4)", opacity: 1, offset: .25 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(.6)`, opacity: .2 }
+    ], { duration: 650, easing: "cubic-bezier(.2,.7,.3,1)" });
+    animation.onfinish = () => star.remove();
+  }
+
   function answerGame(index) {
     const game = state.game;
     if (!game || game.locked) return;
     const button = els.choices.querySelector(`[data-index="${index}"]`);
     const key = state.kind === "hanzi" ? "char" : "word";
     if (game.choices[index][key] !== game.target[key]) {
+      game.streak = 0;
+      updateStreak();
       button.classList.remove("wrong");
       void button.offsetWidth;
       button.classList.add("wrong");
-      showToast("没关系，再听一次试试");
-      tone(300, .12, 260);
+      showToast(state.mode === "quiz" ? "再看一看，试试其他按钮" : "没关系，再听一次试试");
+      playReward("wrong");
       return;
     }
 
     game.locked = true;
+    game.streak += 1;
     button.classList.add("correct");
     state.stars += 1;
     if (state.kind === "hanzi") state.flowers += 1;
     else state.stickers += 1;
     saveProgress();
     updateHeader();
-    tone(620, .12, 850);
-    confetti(14);
+    updateStreak();
+    flyStar(button);
+    playReward(game.streak >= 3 ? "streak" : "correct");
+    showToast(game.streak >= 3 ? `太棒了，连续答对 ${game.streak} 题！` : "答对啦，得到一颗星星！");
+    confetti(10 + game.streak * 2);
     window.setTimeout(() => {
       if (game.round === 4) {
         finishRound();
@@ -236,7 +290,7 @@
       }
       game.round += 1;
       nextQuestion();
-    }, 750);
+    }, 850);
   }
 
   function speakTarget() {
@@ -249,7 +303,7 @@
     els.rewardIcon.textContent = state.kind === "hanzi" ? "🌻" : "🧸";
     els.roundSummary.textContent = state.kind === "hanzi" ? "你种下了 5 朵小花，还得到 5 颗星星！" : "你收集了 5 张贴纸，还得到 5 颗星星！";
     els.round.showModal();
-    tone(660, .15, 880);
+    playReward("finish");
     confetti(36);
   }
 
@@ -322,6 +376,21 @@
     } catch (_) {}
   }
 
+  function playReward(name) {
+    if (state.muted) return;
+    let notes;
+    if (name === "wrong") notes = [300, 260];
+    else if (name === "finish") notes = [523, 659, 784, 1046, 1318];
+    else if (name === "streak") notes = [880, 1175, 1568];
+    else {
+      const base = [523, 587, 659][Math.floor(Math.random() * 3)];
+      notes = [base, base * 1.25, base * 1.5];
+    }
+    notes.forEach((frequency, index) => {
+      window.setTimeout(() => tone(frequency, name === "finish" ? .2 : .13, frequency * 1.03), index * (name === "finish" ? 105 : 85));
+    });
+  }
+
   function toggleSound() {
     state.muted = !state.muted;
     if (state.muted && "speechSynthesis" in window) speechSynthesis.cancel();
@@ -364,7 +433,7 @@
   document.querySelectorAll("[data-go-home]").forEach((button) => button.addEventListener("click", () => showView("home")));
   document.querySelectorAll("[data-module]").forEach((button) => button.addEventListener("click", () => openModule(button.dataset.module)));
   document.querySelectorAll("[data-mode]").forEach((button) => button.addEventListener("click", () => {
-    if (button.dataset.mode === "game") startGame(state.kind);
+    if (button.dataset.mode === "game" || button.dataset.mode === "quiz") startGame(state.kind, button.dataset.mode);
     else {
       state.mode = "learn";
       state.game = null;
@@ -387,7 +456,7 @@
   $("nextCard").addEventListener("click", () => changeCard(1));
   $("speakSentence").addEventListener("click", () => speak(currentItems()[state.cardIndex].sentence, state.kind === "hanzi" ? "zh-CN" : "en-US"));
   els.hear.addEventListener("click", speakTarget);
-  $("replayButton").addEventListener("click", () => startGame(state.kind));
+  $("replayButton").addEventListener("click", () => startGame(state.kind, state.mode));
   $("backToCards").addEventListener("click", () => {
     state.mode = "learn";
     state.game = null;

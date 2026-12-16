@@ -93,6 +93,16 @@ h1, h2, p { margin-top: 0; }
 .card-position { margin: 13px 0 0; color: var(--muted); text-align: center; font-size: 13px; }
 .game-mode { max-width: 850px; margin: auto; }
 .game-heading { display: flex; align-items: center; justify-content: space-between; }
+.game-status { display: flex; flex-direction: column; align-items: flex-end; gap: 9px; }
+.streak-badge { padding: 6px 11px; border: 2px solid #fff; border-radius: 13px; color: #8a6124; background: #fff0b9; box-shadow: 0 3px 0 #e4c66d; font-size: 12px; font-weight: 900; }
+.streak-badge.pop { animation: badgePop .35s ease-out; }
+.quiz-prompt { display: flex; align-items: center; justify-content: center; gap: 24px; width: min(600px, 100%); min-height: 135px; margin: 18px auto 12px; padding: 16px 28px; border: 4px solid white; border-radius: 28px; background: linear-gradient(135deg, #fff9e9, #fffdf7); box-shadow: var(--shadow); }
+.quiz-emoji { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 28px; background: white; font-size: 70px; }
+.quiz-prompt > div { display: flex; flex-direction: column; gap: 8px; }
+.quiz-prompt strong { font-size: clamp(20px, 3vw, 28px); }
+.quiz-prompt small { color: var(--muted); }
+.game-mode.quiz .hear-button { width: 210px; min-height: 54px; margin: 12px auto 18px; border-radius: 19px; font-size: 16px; }
+.game-mode.quiz .hear-button span { font-size: 24px; }
 .game-heading h2 { margin: 4px 0 0; font-size: 30px; }
 .game-progress { display: flex; gap: 7px; }
 .game-progress i { width: 14px; height: 14px; border-radius: 50%; background: #d8e3d2; }
@@ -138,11 +148,14 @@ h1, h2, p { margin-top: 0; }
 .reward-icon { font-size: 80px; animation: mascotBob 1.5s ease-in-out infinite; }
 .round-dialog h2 { margin: 7px 0 10px; font-size: 31px; }
 .round-dialog p { color: var(--muted); }
+.round-dialog .rest-tip { margin: 16px 0 0; padding: 10px; border-radius: 14px; color: #5b775e; background: #edf4e4; font-size: 13px; font-weight: 800; }
+.reward-star { position: fixed; z-index: 120; font-size: 30px; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(119,84,25,.25)); }
 .dialog-actions { display: flex; justify-content: center; gap: 12px; margin-top: 22px; }
 .toast { position: fixed; z-index: 100; bottom: max(25px, env(safe-area-inset-bottom)); left: 50%; max-width: calc(100% - 32px); padding: 11px 20px; border-radius: 16px; color: white; background: rgba(41,73,62,.94); box-shadow: 0 8px 24px rgba(32,60,44,.2); font-weight: 800; opacity: 0; transform: translate(-50%, 12px); transition: opacity .2s, transform .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .confetti { position: fixed; z-index: 99; top: 45%; left: 50%; width: 11px; height: 15px; border-radius: 4px; pointer-events: none; animation: confettiFly var(--duration) ease-out forwards; }
 @keyframes mascotBob { 50% { transform: translateY(-8px) rotate(2deg); } }
+@keyframes badgePop { 50% { transform: scale(1.13) rotate(-2deg); } }
 @keyframes gentleShake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 @keyframes confettiFly { to { opacity: 0; transform: translate(calc(-50% + var(--x)), var(--y)) rotate(var(--rotation)); } }
 @media (max-width: 800px) {
@@ -206,6 +219,15 @@ h1, h2, p { margin-top: 0; }
   .game-heading h2 { font-size: 25px; }
   .game-progress { gap: 5px; }
   .game-progress i { width: 11px; height: 11px; }
+  .game-status { gap: 6px; }
+  .streak-badge { padding: 4px 7px; font-size: 10px; }
+  .quiz-prompt { gap: 14px; min-height: 112px; margin: 12px auto 8px; padding: 10px 14px; border-radius: 22px; }
+  .quiz-emoji { width: 78px; height: 78px; border-radius: 22px; font-size: 56px; }
+  .quiz-prompt strong { font-size: 18px; }
+  .quiz-prompt small { font-size: 11px; }
+  .game-mode.quiz .hear-button { min-height: 48px; margin: 9px auto 12px; }
+  .game-mode.quiz .answer-card { min-height: 155px; }
+  .game-mode.quiz .answer-emoji { font-size: 40px; }
   .hear-button { min-height: 70px; margin: 16px auto; font-size: 20px; }
   .game-choices { gap: 8px; }
   .answer-card { min-height: 175px; padding: 10px 4px; border-radius: 22px; }

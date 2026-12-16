@@ -61,7 +61,7 @@
         <div class="view-heading">
           <button class="back-button" data-go-home aria-label="返回主页">←</button>
           <div><span class="eyebrow" id="learningEyebrow">LEARN</span><h1 id="learningTitle">汉字花园</h1></div>
-          <div class="mode-switch" aria-label="学习模式"><button class="active" data-mode="learn">认一认</button><button data-mode="game">听音游戏</button></div>
+          <div class="mode-switch" aria-label="学习模式"><button class="active" data-mode="learn">认一认</button><button data-mode="game">听音游戏</button><button data-mode="quiz">选择题</button></div>
         </div>
         <div class="category-tabs" id="categoryTabs" aria-label="内容分类"></div>
 
@@ -76,8 +76,9 @@
         </section>
 
         <section id="gameMode" class="game-mode" hidden>
-          <div class="game-heading"><div><span class="eyebrow">LISTEN & FIND</span><h2>听一听，找一找</h2></div><div class="game-progress" id="gameProgress" aria-label="游戏进度"></div></div>
-          <button class="hear-button" id="hearTarget"><span aria-hidden="true">🔊</span><strong>再听一遍</strong></button>
+          <div class="game-heading"><div><span class="eyebrow" id="gameEyebrow">LISTEN & FIND</span><h2 id="gameTitle">听一听，找一找</h2></div><div class="game-status"><div class="game-progress" id="gameProgress" aria-label="游戏进度"></div><div class="streak-badge" id="streakBadge" hidden>🌟 连续答对 2 题</div></div></div>
+          <div class="quiz-prompt" id="quizPrompt" hidden><span class="quiz-emoji" id="quizEmoji" aria-hidden="true"></span><div><strong id="quizQuestion"></strong><small>点一点正确答案</small></div></div>
+          <button class="hear-button" id="hearTarget"><span aria-hidden="true">🔊</span><strong id="hearLabel">再听一遍</strong></button>
           <div class="game-choices" id="gameChoices"></div>
           <p class="game-note">答错也没关系，可以再听一次</p>
         </section>
@@ -104,7 +105,7 @@
   </dialog>
 
   <dialog class="round-dialog" id="roundDialog">
-    <div class="reward-icon" id="rewardIcon" aria-hidden="true">🌻</div><span class="eyebrow">WELL DONE</span><h2>这一轮完成啦！</h2><p id="roundSummary">你种下了 5 朵小花。</p>
+    <div class="reward-icon" id="rewardIcon" aria-hidden="true">🌻</div><span class="eyebrow">WELL DONE</span><h2>这一轮完成啦！</h2><p id="roundSummary">你种下了 5 朵小花。</p><p class="rest-tip">🌳 看一看窗外，让眼睛休息一下</p>
     <div class="dialog-actions"><button class="primary-button" id="replayButton">再玩一轮</button><button class="secondary-button" id="backToCards">回去点读</button></div>
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
