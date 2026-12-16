@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef7ed">
+  <meta name="description" content="适合低龄宝宝的汉字、英语和字母启蒙游戏：大图点读、听音找字、种花与贴纸奖励。">
+  <title>宝宝学习乐园 · Baby Learning</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌱%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="brand" data-go-home aria-label="返回学习乐园主页"><span aria-hidden="true">🌱</span><strong>芽芽乐园</strong></button>
+      <div class="top-actions">
+        <span class="star-pill" aria-label="我的星星"><span aria-hidden="true">⭐</span><strong id="starCount">0</strong></span>
+        <button class="round-button" id="soundButton" aria-label="关闭声音">🔊</button>
+        <button class="parent-button" id="parentButton"><span aria-hidden="true">👪</span><span>家长说明</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="view home-view" id="homeView">
+        <div class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow">PLAY · LISTEN · GROW</span>
+            <h1>今天想学什么？</h1>
+            <p>点一点、听一听，和小芽一起慢慢认识新世界。</p>
+            <div class="hero-tags"><span>不用计时</span><span>没有排名</span><span>开心就好</span></div>
+          </div>
+          <div class="hero-mascot" aria-hidden="true"><span class="mascot-sun">☀️</span><span class="mascot-duck">🐥</span><span class="mascot-plant">🌱</span></div>
+        </div>
+
+        <div class="module-grid">
+          <button class="module-card hanzi-module" data-module="hanzi">
+            <span class="module-number">01</span><span class="module-art" aria-hidden="true"><i>字</i><b>🌷</b></span>
+            <span class="module-copy"><strong>汉字花园</strong><small>看图认字 · 听音找字</small><em>24 个常见字</em></span><span class="module-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="module-card english-module" data-module="english">
+            <span class="module-number">02</span><span class="module-art" aria-hidden="true"><i>abc</i><b>🐻</b></span>
+            <span class="module-copy"><strong>英语卡片</strong><small>自由点读 · 听音找词</small><em>动物 · 水果 · 颜色</em></span><span class="module-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="module-card letters-module" data-module="letters">
+            <span class="module-number">03</span><span class="module-art" aria-hidden="true"><i>Aa</i><b>🫧</b></span>
+            <span class="module-copy"><strong>字母泡泡</strong><small>大小写 · 示例单词</small><em>26 个字母慢慢听</em></span><span class="module-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+
+        <section class="garden-summary" aria-label="我的学习收藏">
+          <div><span class="summary-icon" aria-hidden="true">🌷</span><p><strong>我的小花坛</strong><small id="flowerCount">还没有种花，第一朵等你来</small></p></div>
+          <div class="flower-slots" id="flowerSlots" aria-hidden="true"></div>
+          <div class="sticker-total"><span aria-hidden="true">🧸</span><strong id="stickerCount">0 张贴纸</strong></div>
+        </section>
+        <a class="farm-link" href="/baby-farmer/"><span aria-hidden="true">🌻</span> 学完还可以去四季农场种一颗豆子 <span aria-hidden="true">→</span></a>
+      </section>
+
+      <section class="view learning-view" id="learningView" hidden>
+        <div class="view-heading">
+          <button class="back-button" data-go-home aria-label="返回主页">←</button>
+          <div><span class="eyebrow" id="learningEyebrow">LEARN</span><h1 id="learningTitle">汉字花园</h1></div>
+          <div class="mode-switch" aria-label="学习模式"><button class="active" data-mode="learn">认一认</button><button data-mode="game">听音游戏</button></div>
+        </div>
+        <div class="category-tabs" id="categoryTabs" aria-label="内容分类"></div>
+
+        <section id="cardMode" class="card-mode">
+          <button class="learning-card" id="learningCard" aria-label="点卡片听发音">
+            <span class="card-speaker" aria-hidden="true">🔊</span><span class="card-emoji" id="cardEmoji" aria-hidden="true"></span>
+            <span class="card-main" id="cardMain"></span><span class="card-sub" id="cardSub"></span><span class="card-word" id="cardWord"></span><span class="card-sentence" id="cardSentence"></span>
+            <span class="tap-note">点卡片，再听一遍</span>
+          </button>
+          <div class="card-controls"><button class="control-button" id="prevCard">← 上一张</button><button class="speak-button" id="speakSentence">🔊 听短句</button><button class="control-button" id="nextCard">下一张 →</button></div>
+          <p class="card-position" id="cardPosition"></p>
+        </section>
+
+        <section id="gameMode" class="game-mode" hidden>
+          <div class="game-heading"><div><span class="eyebrow">LISTEN & FIND</span><h2>听一听，找一找</h2></div><div class="game-progress" id="gameProgress" aria-label="游戏进度"></div></div>
+          <button class="hear-button" id="hearTarget"><span aria-hidden="true">🔊</span><strong>再听一遍</strong></button>
+          <div class="game-choices" id="gameChoices"></div>
+          <p class="game-note">答错也没关系，可以再听一次</p>
+        </section>
+      </section>
+
+      <section class="view letters-view" id="lettersView" hidden>
+        <div class="view-heading">
+          <button class="back-button" data-go-home aria-label="返回主页">←</button>
+          <div><span class="eyebrow">A TO Z</span><h1>字母泡泡</h1></div><span class="soft-pill">26 个好朋友</span>
+        </div>
+        <button class="letter-card" id="letterCard" aria-label="点字母听发音"><span class="letter-bubble bubble-one" aria-hidden="true"></span><span class="letter-bubble bubble-two" aria-hidden="true"></span><span class="letter-pair" id="letterPair">Aa</span><span class="letter-example"><span id="letterEmoji" aria-hidden="true">🍎</span><strong id="letterWord">apple</strong></span><span class="tap-note">点一下，听字母和单词</span></button>
+        <div class="card-controls letter-controls"><button class="control-button" id="prevLetter">← 上一个</button><span class="soft-pill" id="letterPosition">1 / 26</span><button class="control-button" id="nextLetter">下一个 →</button></div>
+        <div class="letter-grid" id="letterGrid" aria-label="26 个字母"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="info-dialog" id="parentDialog">
+    <button class="dialog-close" data-close="parentDialog" aria-label="关闭">×</button>
+    <span class="eyebrow">FOR GROWN-UPS</span><h2>陪宝宝慢慢玩</h2>
+    <div class="guide-list"><p><span>5</span>每次玩 5 分钟左右就够了，宝宝想停下时随时停。</p><p><span>☀️</span>先自由点读，再玩五题小游戏；不要求跟读，也不考速度。</p><p><span>🔒</span>没有账号、广告和埋点，星星与收藏只保存在当前浏览器。</p></div>
+    <details class="credits"><summary>玩法灵感来源</summary><p>感谢这些开放项目的交互启发：</p><ul><li><a href="https://github.com/dhjz/hanzi-study" target="_blank" rel="noopener">dhjz/hanzi-study</a></li><li><a href="https://github.com/Nerissa-xue/hanzi-garden_nerissa" target="_blank" rel="noopener">hanzi-garden</a></li><li><a href="https://github.com/tianyousuannai-ship-it/baby-english-fun" target="_blank" rel="noopener">baby-english-fun</a></li><li><a href="https://github.com/TevinLi/letter-practice" target="_blank" rel="noopener">letter-practice</a></li></ul><p>本页代码、画面与文案重新编写，语音由当前设备浏览器提供。</p></details>
+    <button class="primary-button" data-close="parentDialog">知道啦</button>
+  </dialog>
+
+  <dialog class="round-dialog" id="roundDialog">
+    <div class="reward-icon" id="rewardIcon" aria-hidden="true">🌻</div><span class="eyebrow">WELL DONE</span><h2>这一轮完成啦！</h2><p id="roundSummary">你种下了 5 朵小花。</p>
+    <div class="dialog-actions"><button class="primary-button" id="replayButton">再玩一轮</button><button class="secondary-button" id="backToCards">回去点读</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
