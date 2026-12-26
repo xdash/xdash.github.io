@@ -394,42 +394,57 @@
     } catch (_) {}
   }
 
-  function tone(start, duration, end) {
+  function getAudioContext() {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return null;
+    if (!audioContext) audioContext = new AudioContext();
+    if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
+    return audioContext;
+  }
+
+  function playNote(frequency, { start = 0, duration = .13, endFrequency = frequency, type = "sine", volume = .12 } = {}) {
     if (state.muted) return;
     try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      audioContext ||= new AudioContext();
-      if (audioContext.state === "suspended") audioContext.resume();
-      const oscillator = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      const now = audioContext.currentTime;
-      oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(start, now);
-      oscillator.frequency.exponentialRampToValueAtTime(end, now + duration);
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const now = ctx.currentTime + start;
+      const oscillator = ctx.createOscillator();
+      const gain = ctx.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, now);
+      oscillator.frequency.exponentialRampToValueAtTime(Math.max(40, endFrequency), now + duration);
       gain.gain.setValueAtTime(.0001, now);
-      gain.gain.exponentialRampToValueAtTime(.12, now + .015);
+      gain.gain.exponentialRampToValueAtTime(volume, now + .014);
       gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
       oscillator.connect(gain);
-      gain.connect(audioContext.destination);
+      gain.connect(ctx.destination);
       oscillator.start(now);
-      oscillator.stop(now + duration + .02);
+      oscillator.stop(now + duration + .03);
     } catch (_) {}
+  }
+
+  function tone(start, duration, end) {
+    playNote(start, { duration, endFrequency: end, volume: .12 });
   }
 
   function playReward(name) {
     if (state.muted) return;
-    let notes;
-    if (name === "wrong") notes = [300, 260];
-    else if (name === "finish") notes = [523, 659, 784, 1046, 1318];
-    else if (name === "streak") notes = [880, 1175, 1568];
-    else {
-      const base = [523, 587, 659][Math.floor(Math.random() * 3)];
-      notes = [base, base * 1.25, base * 1.5];
+    if (name === "wrong") {
+      // 短促、轻轻失落的下行两声，不刺耳
+      playNote(392, { duration: .12, endFrequency: 370, type: "sine", volume: .14 });
+      playNote(311, { start: .13, duration: .19, endFrequency: 262, type: "sine", volume: .12 });
+      return;
     }
-    notes.forEach((frequency, index) => {
-      window.setTimeout(() => tone(frequency, name === "finish" ? .2 : .13, frequency * 1.03), index * (name === "finish" ? 105 : 85));
-    });
+    if (name === "finish") {
+      [523, 659, 784, 1046, 1318].forEach((frequency, index) => playNote(frequency, { start: index * .105, duration: .2, endFrequency: frequency * 1.02, type: "triangle", volume: .14 }));
+      return;
+    }
+    if (name === "streak") {
+      [784, 1046, 1318, 1568].forEach((frequency, index) => playNote(frequency, { start: index * .085, duration: .15, endFrequency: frequency * 1.02, type: "triangle", volume: .14 }));
+      return;
+    }
+    // 答对：明亮的上行三连音（G5-C6-E6）
+    [784, 1046, 1318].forEach((frequency, index) => playNote(frequency, { start: index * .08, duration: .16, endFrequency: frequency * 1.03, type: "triangle", volume: .15 }));
   }
 
   function toggleSound() {
@@ -470,6 +485,10 @@
     }
     return result;
   }
+
+  document.addEventListener("pointerdown", () => {
+    if (!state.muted) getAudioContext();
+  }, { once: true, passive: true });
 
   document.querySelectorAll("[data-go-home]").forEach((button) => button.addEventListener("click", () => showView("home")));
   document.querySelectorAll("[data-module]").forEach((button) => button.addEventListener("click", () => openModule(button.dataset.module)));
